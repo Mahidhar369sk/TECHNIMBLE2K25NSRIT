@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TECHNIMBLE 2K25 Hackathon</title>
+
+  <!-- Google Font -->
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700&display=swap" rel="stylesheet">
+
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', sans-serif;
+      background: #0a0a0a;
+      color: #00ffcc;
+      overflow-x: hidden;
+    }
+
+    canvas {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      z-index: -1;
+    }
+
+    header {
+      padding: 20px 10px;
+      text-align: center;
+    }
+
+    .institute-name {
+      font-size: 2.5rem;
+      font-weight: bold;
+      color: cyan;
+      margin: 20px 0 10px 0;
+      letter-spacing: 1px;
+      line-height: 1.3;
+    }
+
+    .institute-name::after {
+      content: '|';
+      animation: blink 0.7s infinite;
+      margin-left: 2px;
+    }
+
+    nav {
+      margin-bottom: 10px;
+    }
+
+    nav a {
+      text-decoration: none;
+      color: #0ff;
+      margin: 0 12px;
+      font-weight: bold;
+      font-size: 1rem;
+      transition: 0.3s;
+    }
+
+    nav a:hover {
+      color: #fff;
+    }
+
+    .main-section {
+      text-align: center;
+      padding: 10px 20px 80px 20px;
+    }
+
+    h1 {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 2.5rem;
+      text-transform: uppercase;
+      letter-spacing: 5px;
+      color: #00ffcc;
+      text-shadow: 0 0 10px #00ffcc, 0 0 20px #0ff, 0 0 40px #0ff;
+      animation: glitch 1.5s infinite;
+      margin-bottom: 15px;
+    }
+
+    @keyframes glitch {
+      0% { text-shadow: 2px 2px #f0f, -2px -2px #0ff; }
+      20% { text-shadow: -2px 0 #0ff, 2px -2px #f0f; }
+      40% { text-shadow: 2px -2px #f0f, -2px 2px #0ff; }
+      60% { text-shadow: -2px 2px #0ff, 2px 0 #f0f; }
+      100% { text-shadow: 2px 2px #f0f, -2px -2px #0ff; }
+    }
+
+    #typed-text::after {
+      content: '|';
+      animation: blink 0.7s infinite;
+      margin-left: 2px;
+    }
+
+    @keyframes blink {
+      50% { opacity: 0; }
+    }
+
+    #countdown {
+      margin-top: 20px;
+      font-size: 1.5rem;
+      font-weight: bold;
+      color: #0ff;
+    }
+
+    .btn {
+      display: inline-block;
+      padding: 12px 30px;
+      margin-top: 25px;
+      background: #0ff;
+      color: #111;
+      font-size: 1rem;
+      font-weight: bold;
+      border-radius: 30px;
+      text-decoration: none;
+      box-shadow: 0 0 15px #0ff;
+      transition: 0.3s;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .btn:hover {
+      background: #00c4cc;
+      box-shadow: 0 0 25px #0ff;
+    }
+
+    footer {
+      margin-top: 40px;
+      padding: 15px;
+      font-size: 0.85rem;
+      color: #888;
+      text-align: center;
+    }
+
+    .particle {
+      position: absolute;
+      border-radius: 50%;
+      pointer-events: none;
+      opacity: 0.8;
+    }
+
+    /* Mobile Responsive */
+    @media (max-width: 768px) {
+      .institute-name { font-size: 1.4rem; }
+      h1 { font-size: 1.8rem; letter-spacing: 2px; }
+      nav a { margin: 0 8px; font-size: 0.8rem; }
+      #countdown { font-size: 1.1rem; }
+      .btn { padding: 10px 20px; font-size: 0.9rem; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="circuit"></canvas>
+  <canvas id="particles"></canvas>
+
+  <header>
+    <div class="institute-name" id="instituteText"></div>
+    <nav>
+      <a href="coordinators.html">Co-Ordinators</a>
+      <a href="location2.html">Location</a>
+      <a href="EVENTS1.html">Events</a>
+      <a href="guidelines2.html">Guidelines</a>
+    </nav>
+  </header>
+
+  <div class="main-section">
+    <h1>TECHNIMBLE 2K25</h1>
+    <h2 id="typed-text"></h2>
+    <div id="countdown"></div>
+    <a href="https://docs.google.com/forms/d/e/1FAIpQLSfP7pDLXEPXSuzhgYDIC_HBAhk690CRYOL--JsdNOfc5bLHJA/viewform?usp=header" target="_blank" class="btn" id="registerBtn">Register Now</a>
+  </div>
+
+  <footer>
+    <p>NSRIT</p>
+  </footer>
+
+  <script>
+    // --- Canvases ---
+    const circuitCanvas = document.getElementById("circuit");
+    const circuitCtx = circuitCanvas.getContext("2d");
+    const particlesCanvas = document.getElementById("particles");
+    const pctx = particlesCanvas.getContext("2d");
+
+    function resize() {
+      circuitCanvas.width = window.innerWidth;
+      circuitCanvas.height = window.innerHeight;
+      particlesCanvas.width = window.innerWidth;
+      particlesCanvas.height = window.innerHeight;
+    }
+    window.addEventListener("resize", resize);
+    resize();
+
+    // --- Circuit Animation ---
+    let points = Array.from({length: 60}, () => ({
+      x: Math.random() * circuitCanvas.width,
+      y: Math.random() * circuitCanvas.height,
+      dx: (Math.random() - 0.5) * 0.6,
+      dy: (Math.random() - 0.5) * 0.6
+    }));
+
+    function drawCircuit() {
+      circuitCtx.fillStyle = "rgba(0,0,0,0.25)";
+      circuitCtx.fillRect(0, 0, circuitCanvas.width, circuitCanvas.height);
+      circuitCtx.fillStyle = "#0ff";
+      circuitCtx.strokeStyle = "rgba(0,255,255,0.2)";
+      points.forEach(p => {
+        circuitCtx.beginPath();
+        circuitCtx.arc(p.x, p.y, 2, 0, Math.PI*2);
+        circuitCtx.fill();
+        p.x += p.dx; p.y += p.dy;
+        if(p.x<0||p.x>circuitCanvas.width) p.dx*=-1;
+        if(p.y<0||p.y>circuitCanvas.height) p.dy*=-1;
+        points.forEach(p2=>{
+          let dx=p.x-p2.x, dy=p.y-p2.y;
+          let dist=Math.sqrt(dx*dx+dy*dy);
+          if(dist<120){
+            circuitCtx.beginPath();
+            circuitCtx.moveTo(p.x,p.y);
+            circuitCtx.lineTo(p2.x,p2.y);
+            circuitCtx.stroke();
+          }
+        });
+      });
+      requestAnimationFrame(drawCircuit);
+    }
+    drawCircuit();
+
+    // --- Floating Pulsating Particles ---
+    let floatingParticles = Array.from({length: 80}, () => ({
+      x: Math.random()*particlesCanvas.width,
+      y: Math.random()*particlesCanvas.height,
+      r: Math.random()*3+1,
+      dy: Math.random()*0.6+0.2,
+      pulse: Math.random()*0.05+0.02,
+      grow: true
+    }));
+
+    function drawParticles(){
+      pctx.clearRect(0,0,particlesCanvas.width,particlesCanvas.height);
+      floatingParticles.forEach(p=>{
+        pctx.beginPath();
+        pctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+        pctx.fillStyle = `rgba(${Math.floor(Math.random()*255)}, ${Math.floor(Math.random()*255)}, 255,0.8)`;
+        pctx.fill();
+        if(p.grow) p.r += p.pulse;
+        else p.r -= p.pulse;
+        if(p.r > 4) p.grow=false;
+        if(p.r < 1) p.grow=true;
+        p.y -= p.dy;
+        if(p.y < 0){
+          p.y = particlesCanvas.height;
+          p.x = Math.random()*particlesCanvas.width;
+        }
+      });
+      requestAnimationFrame(drawParticles);
+    }
+    drawParticles();
+
+    // --- Typewriter for Institute Name ---
+    const instituteText = "Nadimpalli Satyanarayana Raju Institute of Technology";
+    let j=0;
+    function typeInstitute(){
+      if(j<instituteText.length){
+        document.getElementById("instituteText").innerHTML += instituteText.charAt(j);
+        j++;
+        setTimeout(typeInstitute,70);
+      }
+    }
+    typeInstitute();
+
+    // --- Typing Effect for Tagline ---
+    const text = "~ Register ~ Innovate ~ Inspire";
+    let i=0;
+    function typeWriter(){
+      if(i<text.length){
+        document.getElementById("typed-text").innerHTML+=text.charAt(i);
+        i++;
+        setTimeout(typeWriter,100);
+      }
+    }
+    typeWriter();
+
+    // --- Countdown Timer ---
+    const eventDate=new Date("2025-10-10T09:00:00").getTime();
+    const countdownEl=document.getElementById("countdown");
+    setInterval(()=>{
+      const now=new Date().getTime();
+      const distance=eventDate-now;
+      if(distance<0){
+        countdownEl.innerHTML="?? Event Started!";
+        return;
+      }
+      const days=Math.floor(distance/(1000*60*60*24));
+      const hours=Math.floor((distance%(1000*60*60*24))/(1000*60*60));
+      const minutes=Math.floor((distance%(1000*60*60))/(1000*60));
+      const seconds=Math.floor((distance%(1000*60))/1000);
+      countdownEl.innerHTML=`${days}d ${hours}h ${minutes}m ${seconds}s`;
+    },1000);
+
+    // --- Button Particle Burst ---
+    document.getElementById("registerBtn").addEventListener("click",(e)=>{
+      for(let i=0;i<30;i++){
+        const particle=document.createElement("span");
+        particle.classList.add("particle");
+        document.body.appendChild(particle);
+        const size=Math.random()*8+4;
+        particle.style.width=`${size}px`;
+        particle.style.height=`${size}px`;
+        particle.style.background=`hsl(${Math.random()*360},100%,50%)`;
+        particle.style.left=e.pageX+"px";
+        particle.style.top=e.pageY+"px";
+        const x=(Math.random()-0.5)*200;
+        const y=(Math.random()-0.5)*200;
+        particle.animate([
+          {transform:"translate(0,0)",opacity:1},
+          {transform:`translate(${x}px,${y}px)`,opacity:0}
+        ],{duration:800,easing:"ease-out"});
+        setTimeout(()=>particle.remove(),800);
+      }
+    });
+  </script>
+</body>
+</html>
